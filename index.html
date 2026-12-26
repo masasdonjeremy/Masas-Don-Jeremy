@@ -3897,6 +3897,7 @@ window.pintarCampanaAdmin=function(){
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 if(!window.esApkAdmin){
 OneSignalDeferred.push(async function(OneSignal){
+  try{
   await OneSignal.init({
     appId:"a2bbe5d3-dc1e-4f39-b41d-74ee72693c03",
     serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
@@ -3910,6 +3911,7 @@ OneSignalDeferred.push(async function(OneSignal){
     window.pintarCampanaAdmin();
   });
   window.pintarCampanaAdmin();
+  }catch(e){window.errorOneSignal=String(e&&e.message||e);alert("Error OneSignal: "+window.errorOneSignal);}
 });
 }
 async function activarAdminGrande(){
@@ -3918,7 +3920,7 @@ async function activarAdminGrande(){
     alert("Admin activado en el APK ✅");
     return;
   }
-  if(!window.oneSignalAdmin){alert("Espera unos segundos y vuelve a tocar");return;}
+  if(!window.oneSignalAdmin){alert(window.errorOneSignal?("Error OneSignal: "+window.errorOneSignal):"Espera unos segundos y vuelve a tocar");return;}
   await window.oneSignalAdmin.Notifications.requestPermission();
   await window.oneSignalAdmin.User.PushSubscription.optIn();
   await window.oneSignalAdmin.User.addTag("tipo","admin");
