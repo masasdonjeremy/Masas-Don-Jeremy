@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="artifact-type" content="tool">
 <meta name="design-style" content="vitals">
-<title>Masas Don Jeremy — Gestión de Pedidos y Reparto</title>
+<title>Masas Don Jeremy 40 — Gestión de Pedidos y Reparto</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#e67e22">
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
@@ -1361,7 +1361,7 @@ button, input, select, textarea {
           <span class="kicker" id="header-view-badge">Panel Administrador</span>
           <span class="price-pill" id="header-price-pill">Masa · $28 / kg</span>
         </div>
-        <h1 class="app-title">Masas Don Jeremy</h1>
+        <h1 class="app-title">Masas Don Jeremy 40</h1>
         <p class="app-subtitle">Venta exclusiva de masa fresca por kilo · Gestión y reparto en vivo</p>
       </div>
       <button type="button" class="menu-trigger" id="btn-open-menu" onclick="openDrawer('menu')" aria-label="Abrir menú lateral" aria-expanded="false" aria-controls="side-drawer">
@@ -3897,12 +3897,14 @@ window.pintarCampanaAdmin=function(){
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 if(!window.esApkAdmin){
 OneSignalDeferred.push(async function(OneSignal){
+  try{
   await OneSignal.init({
     appId:"a2bbe5d3-dc1e-4f39-b41d-74ee72693c03",
     safari_web_id:"web.onesignal.auto.0c986762-0fae-40b1-a5f6-ee95f7275a97",
     serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
     serviceWorkerParam:{scope:"/Masas-Don-Jeremy/admin/push/"}
   });
+  }catch(e){window.oneSignalError=e;console.error("OneSignal",e);alert("OneSignal no cargó: "+(e&&e.message?e.message:e));return;}
   window.oneSignalAdmin=OneSignal;
   if(OneSignal.User.PushSubscription.optedIn){
     await OneSignal.User.addTag("tipo","admin");
@@ -3919,7 +3921,7 @@ async function activarAdminGrande(){
     alert("Admin activado en el APK ✅");
     return;
   }
-  if(!window.oneSignalAdmin){alert("Espera unos segundos y vuelve a tocar");return;}
+  if(!window.oneSignalAdmin){alert(window.oneSignalError?("OneSignal no cargó: "+(window.oneSignalError.message||window.oneSignalError)):"Espera unos segundos y vuelve a tocar");return;}
   await window.oneSignalAdmin.Notifications.requestPermission();
   await window.oneSignalAdmin.User.PushSubscription.optIn();
   await window.oneSignalAdmin.User.addTag("tipo","admin");
@@ -3933,7 +3935,7 @@ setTimeout(function(){window.pintarCampanaAdmin();},500);
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getFirestore,collection,query,orderBy,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyCXMT54gE_iI9vDm7f95yEnLrjGtZCW6Tk",authDomain:"masas-don-jeremy.firebaseapp.com",projectId:"masas-don-jeremy",storageBucket:"masas-don-jeremy.firebasestorage.app",messagingSenderId:"62623848052",appId:"1:62623848052:web:19c3c7a627ea9c8c9f6321"};
+const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
 const db=getFirestore(initializeApp(firebaseConfig));
 setTimeout(function(){
   onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),function(s){
