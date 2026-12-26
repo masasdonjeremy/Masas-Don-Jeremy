@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="artifact-type" content="tool">
 <meta name="design-style" content="vitals">
-<title>Masas Don Rubén 40 — Gestión de Pedidos y Reparto</title>
+<title>Masas Don Jeremy 40 — Gestión de Pedidos y Reparto</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#e67e22">
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
@@ -1361,7 +1361,7 @@ button, input, select, textarea {
           <span class="kicker" id="header-view-badge">Panel Administrador</span>
           <span class="price-pill" id="header-price-pill">Masa · $28 / kg</span>
         </div>
-        <h1 class="app-title">Masas Don Rubén 40</h1>
+        <h1 class="app-title">Masas Don Jeremy 40</h1>
         <p class="app-subtitle">Venta exclusiva de masa fresca por kilo · Gestión y reparto en vivo</p>
       </div>
       <button type="button" class="menu-trigger" id="btn-open-menu" onclick="openDrawer('menu')" aria-label="Abrir menú lateral" aria-expanded="false" aria-controls="side-drawer">
@@ -2875,7 +2875,7 @@ function renderOrderCard(item, mode) {
   const slot = item.slot;
   const isExpanded = appState.expandedOrderId === order.id;
   const mapHref = buildMapHref(order);
-  const waMsg = `Hola ${order.client}, tu pedido #${order.orderNum} de Masas Don Rubén (${formatKilos(order.kilos)} de Masa · ${formatCurrency(order.total)}) está ${order.status}.`;
+  const waMsg = `Hola ${order.client}, tu pedido #${order.orderNum} de Masas Don Jeremy (${formatKilos(order.kilos)} de Masa · ${formatCurrency(order.total)}) está ${order.status}.`;
   const waHref = buildWhatsAppHref(order.phone, waMsg);
 
   let courierBoxHtml = '';
@@ -3564,7 +3564,7 @@ function renderDrawerContent() {
   });
 
   if (currentDrawerSection === 'menu') {
-    if (titleEl) titleEl.textContent = `Menú Masas Don Rubén 40`;
+    if (titleEl) titleEl.textContent = `Menú Masas Don Jeremy 40`;
     const priceDesc = document.getElementById('menu-price-desc');
     if (priceDesc) priceDesc.textContent = `Precio base actual: ${formatCurrency(appState.pricePerKilo)} / kg · Tarifario preferencial`;
   } else if (currentDrawerSection === 'link-courier') {
@@ -3583,7 +3583,7 @@ function renderDrawerContent() {
   } else if (currentDrawerSection === 'link-client') {
     if (titleEl) titleEl.textContent = `Enviar enlace a cliente`;
     const clientUrl = `masasdonruben.app/?vista=cliente`;
-    const waMsg = `Hola, te compartimos el enlace de Masas Don Rubén 40 para pedir Masa fresca por kilo (${formatCurrency(appState.pricePerKilo)}/kg) y seguir tu entrega en vivo: ${clientUrl}`;
+    const waMsg = `Hola, te compartimos el enlace de Masas Don Jeremy 40 para pedir Masa fresca por kilo (${formatCurrency(appState.pricePerKilo)}/kg) y seguir tu entrega en vivo: ${clientUrl}`;
     const previewEl = document.getElementById('drawer-client-msg-preview');
     const waBtn = document.getElementById('btn-wa-client');
     if (previewEl) previewEl.textContent = waMsg;
@@ -3744,7 +3744,7 @@ function updateCourierLinkPreview() {
     : `masasdonruben.app/?vista=mensajero&repartidor=${encodeURIComponent(val)}`;
   urlEl.textContent = url;
   if (waBtn) {
-    const msg = `Masas Don Rubén 40 — Hoja de ruta (${val}). Abre tu enlace para ver pedidos enumerados, pin de mapa y teléfonos: ${url}`;
+    const msg = `Masas Don Jeremy 40 — Hoja de ruta (${val}). Abre tu enlace para ver pedidos enumerados, pin de mapa y teléfonos: ${url}`;
     waBtn.href = buildWhatsAppHref('', msg);
   }
 }
@@ -3754,7 +3754,7 @@ function copyCourierLinkMessage() {
   const urlEl = document.getElementById('drawer-courier-url');
   const courier = pick ? pick.value : 'Todos';
   const url = urlEl ? urlEl.textContent : `masasdonruben.app/?vista=mensajero`;
-  const msg = `Masas Don Rubén 40 — Hoja de ruta (${courier}). Abre tu enlace para ver pedidos enumerados, direcciones y teléfonos: ${url}`;
+  const msg = `Masas Don Jeremy 40 — Hoja de ruta (${courier}). Abre tu enlace para ver pedidos enumerados, direcciones y teléfonos: ${url}`;
   copyTextValue(msg, `Enlace para mensajero`);
 }
 

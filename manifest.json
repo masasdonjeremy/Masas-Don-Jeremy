@@ -1,7 +1,7 @@
 {
-  "name": "Masas Don Rubén",
-  "short_name": "Don Rubén",
-  "description": "Aplicación de Gestión de Pedidos, Clientes Fijos y Reparto de Masas Don Rubén",
+  "name": "Masas Don Jeremy",
+  "short_name": "Don Jeremy",
+  "description": "Aplicación de Gestión de Pedidos, Clientes Fijos y Reparto de Masas Don Jeremy",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

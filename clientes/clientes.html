@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Masas Don Rubén - Pedidos</title>
+<title>Masas Don Jeremy - Pedidos</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#f4b400">
 <link rel="icon" href="../icon-192.png">
@@ -44,7 +44,7 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <body>
 <div class="c">
 <div class="mascota">🫓</div>
-<h1>🌽 Masas Don Rubén</h1>
+<h1>🌽 Masas Don Jeremy</h1>
 <p>¡Hola! Soy la Masa. Haz tu pedido aquí 👇</p>
 <button id="btnInstalar" type="button">📲 Instalar la app</button>
 <p id="textoNotificaciones"><b>🔔 Activa las notificaciones para que te avisen si tu pedido fue confirmado</b></p>
@@ -279,7 +279,7 @@ onSnapshot(doc(db,"pedidos",id),s=>{
 if(!s.exists()){
 caja.textContent="🗑️ Tu pedido fue eliminado";
 caja.style.background="#eee";
-if(estadoAnterior!==null)avisar("Masas Don Rubén","Su pedido fue eliminado");
+if(estadoAnterior!==null)avisar("Masas Don Jeremy","Su pedido fue eliminado");
 estadoAnterior="Eliminado";
 return;
 }
@@ -306,7 +306,7 @@ caja.onclick=()=>{pararSonido();reproducirVoz(voces[estado]);};
 let yaAvisado=localStorage.getItem("estadoAvisado_"+id);
 if(voces[estado] && yaAvisado!==estado && estadoAnterior!==null){
 localStorage.setItem("estadoAvisado_"+id,estado);
-avisar("🌽 Masas Don Rubén",voces[estado]);
+avisar("🌽 Masas Don Jeremy",voces[estado]);
 }
 if(voces[estado] && estadoAnterior===null){
 localStorage.setItem("estadoAvisado_"+id,estado);

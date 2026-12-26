@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Masas Don Rubén - Mensajero</title>
+<title>Masas Don Jeremy - Mensajero</title>
 <meta name="theme-color" content="#25D366">
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
@@ -45,7 +45,7 @@ button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-w
 </head>
 <body>
 <h1>🛵 Mensajero</h1>
-<p class="sub">🌽 Masas Don Rubén</p>
+<p class="sub">🌽 Masas Don Jeremy</p>
 <button id="btnNotificaciones" type="button">🔔 Activar notificaciones</button>
 <div id="lista"></div>
 <p id="vacio">😴 No hay pedidos pa' entregar</p>
@@ -88,8 +88,8 @@ await updateDoc(doc(db,"pedidos",id),{pago:"Transferencia ✅ Pagado"});
 window.cambiarEstado=async(id,estado)=>{
 let snap=window._pedidos[id];
 await updateDoc(doc(db,"pedidos",id),{estado});
-if(estado==="En camino")avisarCliente(snap,"🛵 Masas Don Rubén","Tu pedido va en camino");
-if(estado==="Entregado")avisarCliente(snap,"🎉 Masas Don Rubén","Tu pedido fue entregado. ¡Gracias!");
+if(estado==="En camino")avisarCliente(snap,"🛵 Masas Don Jeremy","Tu pedido va en camino");
+if(estado==="Entregado")avisarCliente(snap,"🎉 Masas Don Jeremy","Tu pedido fue entregado. ¡Gracias!");
 };
 onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),s=>{
 window._pedidos={};
