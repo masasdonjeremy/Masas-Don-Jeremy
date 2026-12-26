@@ -1,6 +1,6 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'masas-don-ruben-v14';
+const CACHE_NAME = 'masas-don-jeremy-v15';
 const ASSETS = [
   './',
   './index.html',
