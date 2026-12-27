@@ -219,6 +219,14 @@ c.toBlob(function(b){resolve(new File([b],"comprobante-masas-don-jeremy.png",{ty
 };
 window.enviarImagenComprobante=async function(){
 try{
+var P=window.Capacitor&&window.Capacitor.Plugins;
+if(P&&P.Share&&P.Filesystem){
+var archivoCap=await crearImagenComprobante();
+var base64=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoCap);});
+var guardado=await P.Filesystem.writeFile({path:"comprobante-masas-don-jeremy.png",data:base64,directory:"CACHE"});
+await P.Share.share({title:"Comprobante Masas Don Jeremy",text:"🧾 Tu comprobante de Masas Don Jeremy",files:[guardado.uri],dialogTitle:"Enviar comprobante"});
+return;
+}
 var archivo=await crearImagenComprobante();
 if(navigator.canShare&&navigator.canShare({files:[archivo]})){
 await navigator.share({files:[archivo],title:"Comprobante Masas Don Jeremy",text:"🧾 Tu comprobante de Masas Don Jeremy"});
