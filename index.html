@@ -1373,30 +1373,6 @@ button, input, select, textarea {
   </header>
 
   <main class="app-container">
-    <!-- View Switcher Bar -->
-    <section class="link-bar" aria-label="Acceso simulado por enlace">
-      <div class="link-bar-top">
-        <span class="link-bar-label">
-          <i data-lucide="link-2" aria-hidden="true" style="width: 14px; height: 14px;"></i>
-          Vista por enlace simulado
-        </span>
-        <span class="sim-url-preview" id="sim-url-preview">masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=admin</span>
-      </div>
-      <div class="view-tabs" role="tablist" aria-label="Cambiar vista de la aplicación">
-        <button type="button" class="view-tab" role="tab" id="tab-admin" aria-selected="true" onclick="switchView('admin')">
-          <i data-lucide="clipboard-list" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-          <span>Administrador</span>
-        </button>
-        <button type="button" class="view-tab" role="tab" id="tab-courier" aria-selected="false" onclick="switchView('courier')">
-          <i data-lucide="bike" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-          <span>Mensajero</span>
-        </button>
-        <button type="button" class="view-tab" role="tab" id="tab-client" aria-selected="false" onclick="switchView('client')">
-          <i data-lucide="shopping-bag" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-          <span>Pedidos Cliente</span>
-        </button>
-      </div>
-    </section>
 
     <!-- VIEW 1: ADMINISTRADOR -->
     <section id="view-admin" aria-label="Panel de Administrador">
@@ -2209,6 +2185,7 @@ async function loadInitialState() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && Array.isArray(parsed.orders)) {
         appState = Object.assign(cloneState(DEFAULT_STATE), parsed);
+        appState.activeView = 'admin';
         return;
       }
     }
@@ -2218,6 +2195,7 @@ async function loadInitialState() {
       const saved = await window.notebookAppApi.getAppState();
       if (saved && typeof saved === 'object' && Array.isArray(saved.orders)) {
         appState = Object.assign(cloneState(DEFAULT_STATE), saved);
+        appState.activeView = 'admin';
         return;
       }
     }
@@ -3303,16 +3281,16 @@ function renderApp() {
     if (tab) tab.setAttribute('aria-selected', appState.activeView === v ? 'true' : 'false');
   });
 
-  if (badgeEl && urlPreviewEl) {
+  if (badgeEl) {
     if (appState.activeView === 'admin') {
       badgeEl.textContent = `Panel Administrador`;
-      urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=admin`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=admin`;
     } else if (appState.activeView === 'courier') {
       badgeEl.textContent = `Vista Mensajero`;
-      urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=mensajero`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=mensajero`;
     } else {
       badgeEl.textContent = `Portal de Clientes`;
-      urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=cliente`;
+      if (urlPreviewEl) urlPreviewEl.textContent = `masasdonjeremy.github.io/Masas-Don-Jeremy/?vista=cliente`;
     }
   }
 
@@ -3841,7 +3819,7 @@ function exportHistoryCsv() {
       content: csv,
       contentType: 'text/csv',
       encoding: 'UTF-8',
-      filename: 'masas-don-ruben-v40-pedidos.csv'
+      filename: 'masas-don-jeremy-v40-pedidos.csv'
     });
     showToast(`Archivo CSV descargado`);
   } else {
@@ -3900,9 +3878,11 @@ OneSignalDeferred.push(async function(OneSignal){
   try{
   await OneSignal.init({
     appId:"a2bbe5d3-dc1e-4f39-b41d-74ee72693c03",
-    serviceWorkerPath:"Masas-Don-Jeremy/admin/push/OneSignalSDKWorker.js",
+    safari_web_id:"web.onesignal.auto.0c986762-0fae-40b1-a5f6-ee95f7275a97",
+    serviceWorkerPath:"admin/push/OneSignalSDKWorker.js",
     serviceWorkerParam:{scope:"/Masas-Don-Jeremy/admin/push/"}
   });
+  }catch(e){window.oneSignalError=e;console.error("OneSignal",e);alert("OneSignal no cargó: "+(e&&e.message?e.message:e));return;}
   window.oneSignalAdmin=OneSignal;
   if(OneSignal.User.PushSubscription.optedIn){
     await OneSignal.User.addTag("tipo","admin");
@@ -3911,7 +3891,6 @@ OneSignalDeferred.push(async function(OneSignal){
     window.pintarCampanaAdmin();
   });
   window.pintarCampanaAdmin();
-  }catch(e){window.errorOneSignal=String(e&&e.message||e);alert("Error OneSignal: "+window.errorOneSignal);}
 });
 }
 async function activarAdminGrande(){
@@ -3920,7 +3899,7 @@ async function activarAdminGrande(){
     alert("Admin activado en el APK ✅");
     return;
   }
-  if(!window.oneSignalAdmin){alert(window.errorOneSignal?("Error OneSignal: "+window.errorOneSignal):"Espera unos segundos y vuelve a tocar");return;}
+  if(!window.oneSignalAdmin){alert(window.oneSignalError?("OneSignal no cargó: "+(window.oneSignalError.message||window.oneSignalError)):"Espera unos segundos y vuelve a tocar");return;}
   await window.oneSignalAdmin.Notifications.requestPermission();
   await window.oneSignalAdmin.User.PushSubscription.optIn();
   await window.oneSignalAdmin.User.addTag("tipo","admin");
