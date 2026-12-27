@@ -13,9 +13,9 @@ window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
 try{
 await OneSignal.init({
-appId:"921b205a-644f-4541-9bf7-8d8ee55c4ac2",
+appId:"a2bbe5d3-dc1e-4f39-b41d-74ee72693c03",
 serviceWorkerPath:"../clientes/push/OneSignalSDKWorker.js",
-serviceWorkerParam:{scope:"/Masas-Don-Ruben/clientes/push/"}
+serviceWorkerParam:{scope:"/Masas-Don-Jeremy/clientes/push/"}
 });
 window.oneSignalListo=OneSignal;
 await OneSignal.User.addTag("tipo","mensajero");
@@ -38,6 +38,7 @@ button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-w
 .wa{background:#25D366}
 .caminoBtn{background:#f4b400;color:#333}
 .transferenciaBtn{background:#6a1b9a}
+.entregadoBtn{background:#128C4B}
 .no pagoBtn{background:#6a1b9a}
 .fila{display:flex;gap:8px}
 .fila button{flex:1}
@@ -51,7 +52,11 @@ button{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-w
 <div id="lista"></div>
 <p id="vacio">😴 No hay pedidos pa' entregar</p>
 <script>
-if(localStorage.getItem("mensajero_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
+let apkIdMensajero=new URLSearchParams(location.search).get("apkId");
+if(apkIdMensajero)localStorage.setItem("apk_mensajero_id",apkIdMensajero);
+let esApkMensajero=apkIdMensajero||localStorage.getItem("apk_mensajero_id")||window.Capacitor;
+if(esApkMensajero)document.getElementById("btnNotificaciones").style.display="none";
+else if(localStorage.getItem("mensajero_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
 async function obtenerIdOneSignal(){
 try{
 if(!window.oneSignalListo)return "";
@@ -75,13 +80,13 @@ else if("Notification" in window&&Notification.permission==="denied")document.ge
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import{getFirestore,collection,query,orderBy,onSnapshot,doc,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyCRbDbWYM6F6zT_mSB9aNXSLUhQA5nvoIo",authDomain:"masas-don-ruben.firebaseapp.com",projectId:"masas-don-ruben",storageBucket:"masas-don-ruben.firebasestorage.app",messagingSenderId:"621394265300",appId:"1:621394265300:web:28d7e50936540c2f0e2741"};
+const firebaseConfig={apiKey:"AIzaSyCXMT54gE_iI9vDm7f95yEnLrjGtZCW6Tk",authDomain:"masas-don-jeremy.firebaseapp.com",projectId:"masas-don-jeremy",storageBucket:"masas-don-jeremy.firebasestorage.app",messagingSenderId:"62623848052",appId:"1:62623848052:web:19c3c7a627ea9c8c9f6321"};
 const db=getFirestore(initializeApp(firebaseConfig));
 const lista=document.getElementById("lista");
 const vacio=document.getElementById("vacio");
 function avisarCliente(p,titulo,mensaje){
 if(!p.onesignalId)return;
-fetch("https://masas-push.juanchs054.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"cliente",onesignalId:p.onesignalId,titulo,mensaje,url:"https://juanchs054-eng.github.io/Masas-Don-Ruben/clientes/clientes.html"})}).catch(()=>{});
+fetch("https://masas-push.masasdonjeremy.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:"cliente",onesignalId:p.onesignalId,titulo,mensaje,url:"https://masasdonjeremy.github.io/Masas-Don-Jeremy/clientes/clientes.html"})}).catch(()=>{});
 }
 window.marcarTransferencia=async(id)=>{
 await updateDoc(doc(db,"pedidos",id),{pago:"Transferencia ✅ Pagado"});
