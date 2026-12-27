@@ -8,7 +8,7 @@
 <title>Masas Don Jeremy 40 — Gestión de Pedidos y Reparto</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#e67e22">
-<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js");</script>
+<script>if("serviceWorker" in navigator){var habiaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(function(r){r.update();setInterval(function(){r.update();},60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update();});}).catch(function(){});var recargandoSW=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(!habiaSW||recargandoSW)return;recargandoSW=true;location.reload();});}</script>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
 <style>
@@ -4094,6 +4094,7 @@ var ref=String(d.id||"").replace("online-","").slice(0,8).toUpperCase();
 window._compTelefono=String(d.telefono||"").replace(/\D/g,"");
 if(window._compTelefono.length===10)window._compTelefono="57"+window._compTelefono;
 window._compTexto=titulo+"\nMasas Don Jeremy\nValor: "+valor+"\nCliente: "+(d.nombre||"")+"\nProducto: "+(d.producto||"Masa para empanadas")+" - "+(d.kilos||"")+" kg\nMétodo de pago: "+(d.pago||"")+"\nEstado: "+(d.estado||"")+(d.fecha?"\nFecha: "+d.fecha:"")+"\nReferencia: "+ref;
+window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nombre,producto:d.producto,kilos:d.kilos,pago:d.pago,estado:d.estado,fecha:d.fecha,direccion:d.direccion};
 var f=document.getElementById("compFondo");
 if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
 f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">✓</div><div class="comp-titulo">'+titulo+'</div><div class="comp-valor">'+valor+'</div><div class="comp-estado">'+(pagado?"Pago registrado":"Valor a pagar")+' · '+escComp(d.estado)+'</div></div><div class="comp-filas">'
@@ -4104,8 +4105,8 @@ f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">�
 +(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
 +'<div class="comp-fila"><span>Dirección</span><b>'+escComp(d.direccion)+'</b></div></div>'
 +'<div class="comp-ref">Referencia: '+ref+'</div><div class="comp-botones">'
-+(window._compTelefono?'<button id="compWa" type="button" onclick="enviarComprobanteWa()">💬 Enviar al cliente por WhatsApp</button>':"")
-+'<button id="compCompartir" type="button" onclick="compartirComprobante()">📤 Compartir comprobante</button>'
++(window._compTelefono?'<button id="compWa" type="button" onclick="enviarImagenComprobante()">📷 Enviar imagen por WhatsApp</button>':"")
++'<button id="compCompartir" type="button" onclick="descargarComprobante()">⬇️ Descargar imagen</button>'
 +'<button id="compCerrar" type="button" onclick="document.getElementById(\'compFondo\').style.display=\'none\'">Cerrar</button></div></div>';
 f.style.display="block";
 };
@@ -4127,6 +4128,61 @@ var row=document.createElement('div');row.className='comprobante-row';
 row.innerHTML='<button type="button" class="btn btn-sm" style="width:100%;background:#200020;color:#fff" onclick="comprobanteAdmin(\''+id+'\')">🧾 Comprobante de pago</button>';
 det.appendChild(row);});}
 new MutationObserver(poner).observe(document.body,{childList:true,subtree:true});poner();})();
+</script>
+
+<script>
+window.crearImagenComprobante=function(){
+return new Promise(function(resolve){
+var d=window._compDatos||{};
+var c=document.createElement("canvas");c.width=900;c.height=1320;
+var x=c.getContext("2d");
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+x.fillStyle="#ffffff";x.fillRect(0,0,900,1320);
+var g=x.createLinearGradient(0,0,900,520);g.addColorStop(0,"#200020");g.addColorStop(1,"#7b1fa2");
+x.fillStyle=g;rr(0,0,900,520,0);x.fill();
+x.fillStyle="#00e5a0";x.beginPath();x.arc(450,150,78,0,Math.PI*2);x.fill();
+x.strokeStyle="#200020";x.lineWidth=18;x.lineCap="round";x.lineJoin="round";
+x.beginPath();x.moveTo(408,152);x.lineTo(440,184);x.lineTo(498,116);x.stroke();
+x.fillStyle="#ffffff";x.textAlign="center";
+x.font="bold 52px Arial";x.fillText(d.titulo||"Comprobante",450,300);
+x.font="bold 96px Arial";x.fillText(d.valor||"$0",450,420);
+x.font="38px Arial";x.globalAlpha=.92;
+x.fillText((d.pagado?"Pago registrado":"Valor a pagar")+" · "+(d.estado||""),450,480);
+x.globalAlpha=1;
+var filas=[["Para","🌽 Masas Don Jeremy"],["De",d.nombre||""],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"],["Método de pago",d.pago||""]];
+if(d.fecha)filas.push(["Fecha",d.fecha]);
+filas.push(["Dirección",d.direccion||""]);
+var y=610;
+filas.forEach(function(f){
+x.textAlign="left";x.fillStyle="#777777";x.font="36px Arial";x.fillText(f[0],60,y);
+x.textAlign="right";x.fillStyle="#222222";x.font="bold 36px Arial";
+var txt=String(f[1]);while(x.measureText(txt).width>500&&txt.length>4)txt=txt.slice(0,-2);
+x.fillText(txt,840,y);
+y+=58;x.strokeStyle="#dddddd";x.lineWidth=2;x.setLineDash([8,8]);
+x.beginPath();x.moveTo(60,y);x.lineTo(840,y);x.stroke();x.setLineDash([]);
+y+=62;
+});
+x.textAlign="center";x.fillStyle="#888888";x.font="32px Arial";
+x.fillText("Referencia: "+(d.ref||""),450,y+20);
+c.toBlob(function(b){resolve(new File([b],"comprobante-masas-don-jeremy.png",{type:"image/png"}));},"image/png");
+});
+};
+window.enviarImagenComprobante=async function(){
+try{
+var archivo=await crearImagenComprobante();
+if(navigator.canShare&&navigator.canShare({files:[archivo]})){
+await navigator.share({files:[archivo],title:"Comprobante Masas Don Jeremy",text:"🧾 Tu comprobante de Masas Don Jeremy"});
+return;
+}
+descargarComprobante();
+alert("Tu celular no dejó compartir la imagen directo. Se descargó, mándala por WhatsApp desde Descargas 📷");
+}catch(e){if(e&&e.name!=="AbortError")alert("No se pudo compartir la imagen: "+e.message);}
+};
+window.descargarComprobante=async function(){
+var archivo=await crearImagenComprobante();
+var a=document.createElement("a");a.href=URL.createObjectURL(archivo);a.download=archivo.name;a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+};
 </script>
 </body>
 </html>
