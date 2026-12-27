@@ -1373,6 +1373,22 @@ button, input, select, textarea {
   </header>
 
   <main class="app-container">
+    <section class="link-bar" aria-label="Cambiar vista">
+      <div class="view-tabs" role="tablist" aria-label="Cambiar vista de la aplicación">
+        <button type="button" class="view-tab" role="tab" id="tab-admin" aria-selected="true" onclick="switchView('admin')">
+          <i data-lucide="clipboard-list" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Administrador</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" id="tab-courier" aria-selected="false" onclick="switchView('courier')">
+          <i data-lucide="bike" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Mensajero</span>
+        </button>
+        <button type="button" class="view-tab" role="tab" id="tab-client" aria-selected="false" onclick="switchView('client')">
+          <i data-lucide="shopping-bag" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+          <span>Pedidos Cliente</span>
+        </button>
+      </div>
+    </section>
 
     <!-- VIEW 1: ADMINISTRADOR -->
     <section id="view-admin" aria-label="Panel de Administrador">
@@ -2185,7 +2201,6 @@ async function loadInitialState() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && Array.isArray(parsed.orders)) {
         appState = Object.assign(cloneState(DEFAULT_STATE), parsed);
-        appState.activeView = 'admin';
         return;
       }
     }
@@ -2195,7 +2210,6 @@ async function loadInitialState() {
       const saved = await window.notebookAppApi.getAppState();
       if (saved && typeof saved === 'object' && Array.isArray(saved.orders)) {
         appState = Object.assign(cloneState(DEFAULT_STATE), saved);
-        appState.activeView = 'admin';
         return;
       }
     }
