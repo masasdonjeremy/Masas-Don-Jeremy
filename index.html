@@ -4068,5 +4068,65 @@ window.actualizarPedidoFirebase=async function(id,estado){
   }catch(e){console.log(e);}
 };
 </script>
+<style>
+#compFondo{display:none;position:fixed;inset:0;background:#000a;z-index:100000;overflow:auto;padding:18px;box-sizing:border-box}
+#compCaja{max-width:420px;margin:20px auto;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 10px 40px #0006;font-family:Arial;color:#333}
+.comp-top{background:linear-gradient(135deg,#200020,#6a1b9a);color:#fff;text-align:center;padding:24px 16px 20px}
+.comp-check{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#00e5a0;color:#200020;font-size:38px;font-weight:bold;line-height:64px}
+.comp-titulo{font-size:22px;font-weight:bold}
+.comp-valor{font-size:38px;font-weight:bold;margin-top:6px}
+.comp-estado{opacity:.9}
+.comp-filas{padding:14px 18px 6px}
+.comp-fila{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px dashed #ddd;font-size:15px}
+.comp-fila span{color:#777}.comp-fila b{text-align:right;word-break:break-word}
+.comp-ref{padding:12px 18px;color:#888;font-size:13px;text-align:center}
+.comp-botones{padding:0 18px 18px}
+.comp-botones button{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px;font-weight:bold;margin-top:8px;color:#fff}
+#compWa{background:#25D366}#compCompartir{background:#200020}#compCerrar{background:#eee;color:#333}
+.comprobante-row{margin-top:8px}</style><script>
+window._compTexto="";window._compTelefono="";
+function escComp(v){return String(v||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+window.mostrarComprobante=function(d){
+var pagado=String(d.pago||"").indexOf("Pagado")>=0||d.estado==="Entregado";
+var titulo=pagado?"¡Listo! Comprobante de pago":"Comprobante de pedido";
+var valor="$"+Number(d.total||0).toLocaleString("es-CO");
+var ref=String(d.id||"").replace("online-","").slice(0,8).toUpperCase();
+window._compTelefono=String(d.telefono||"").replace(/\D/g,"");
+if(window._compTelefono.length===10)window._compTelefono="57"+window._compTelefono;
+window._compTexto=titulo+"\nMasas Don Jeremy\nValor: "+valor+"\nCliente: "+(d.nombre||"")+"\nProducto: "+(d.producto||"Masa para empanadas")+" - "+(d.kilos||"")+" kg\nMétodo de pago: "+(d.pago||"")+"\nEstado: "+(d.estado||"")+(d.fecha?"\nFecha: "+d.fecha:"")+"\nReferencia: "+ref;
+var f=document.getElementById("compFondo");
+if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
+f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">✓</div><div class="comp-titulo">'+titulo+'</div><div class="comp-valor">'+valor+'</div><div class="comp-estado">'+(pagado?"Pago registrado":"Valor a pagar")+' · '+escComp(d.estado)+'</div></div><div class="comp-filas">'
++'<div class="comp-fila"><span>Para</span><b>🌽 Masas Don Jeremy</b></div>'
++'<div class="comp-fila"><span>De</span><b>'+escComp(d.nombre)+'</b></div>'
++'<div class="comp-fila"><span>Producto</span><b>'+escComp(d.producto||"Masa para empanadas")+' · '+escComp(d.kilos)+' kg</b></div>'
++'<div class="comp-fila"><span>Método de pago</span><b>'+escComp(d.pago)+'</b></div>'
++(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
++'<div class="comp-fila"><span>Dirección</span><b>'+escComp(d.direccion)+'</b></div></div>'
++'<div class="comp-ref">Referencia: '+ref+'</div><div class="comp-botones">'
++(window._compTelefono?'<button id="compWa" type="button" onclick="enviarComprobanteWa()">💬 Enviar al cliente por WhatsApp</button>':"")
++'<button id="compCompartir" type="button" onclick="compartirComprobante()">📤 Compartir comprobante</button>'
++'<button id="compCerrar" type="button" onclick="document.getElementById(\'compFondo\').style.display=\'none\'">Cerrar</button></div></div>';
+f.style.display="block";
+};
+window.enviarComprobanteWa=function(){window.open("https://wa.me/"+window._compTelefono+"?text="+encodeURIComponent(window._compTexto),"_blank");};
+window.compartirComprobante=async function(){
+if(navigator.share){try{await navigator.share({title:"Comprobante Masas Don Jeremy",text:window._compTexto});return;}catch(e){}}
+window.open("https://wa.me/?text="+encodeURIComponent(window._compTexto),"_blank");
+};
+
+window.comprobanteAdmin=function(id){var o=appState.orders.find(function(x){return x.id===id;});if(!o)return;
+mostrarComprobante({id:o.id,nombre:o.client,producto:"Masa para empanadas",kilos:o.kilos,total:o.total,pago:o.payment,estado:o.status,direccion:o.address,telefono:o.phone,fecha:((o.dateISO||"")+" "+(o.createdAt||"")).trim()});};
+(function(){function poner(){
+document.querySelectorAll('.order-card[data-expanded="true"] .order-details').forEach(function(det){
+if(det.querySelector('.comprobante-row'))return;
+var card=det.closest('.order-card');var id=card.dataset.orderId;
+var o=appState.orders.find(function(x){return x.id===id;});
+if(!o||o.status==='Cancelado')return;
+var row=document.createElement('div');row.className='comprobante-row';
+row.innerHTML='<button type="button" class="btn btn-sm" style="width:100%;background:#200020;color:#fff" onclick="comprobanteAdmin(\''+id+'\')">🧾 Comprobante de pago</button>';
+det.appendChild(row);});}
+new MutationObserver(poner).observe(document.body,{childList:true,subtree:true});poner();})();
+</script>
 </body>
 </html>
