@@ -4170,6 +4170,12 @@ c.toBlob(function(b){resolve(new File([b],"comprobante-masas-don-jeremy.png",{ty
 window.enviarImagenComprobante=async function(){
 try{
 var P=window.Capacitor&&window.Capacitor.Plugins;
+if(P&&P.Compartir){
+var archivoPropio=await crearImagenComprobante();
+var base64Propio=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoPropio);});
+await P.Compartir.imagen({base64:base64Propio});
+return;
+}
 if(P&&P.Share&&P.Filesystem){
 var archivoCap=await crearImagenComprobante();
 var base64=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoCap);});
