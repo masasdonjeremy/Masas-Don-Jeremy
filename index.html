@@ -4150,7 +4150,7 @@ x.font="bold 96px Arial";x.fillText(d.valor||"$0",450,420);
 x.font="38px Arial";x.globalAlpha=.92;
 x.fillText((d.pagado?"Pago registrado":"Valor a pagar")+" · "+(d.estado||""),450,480);
 x.globalAlpha=1;
-var filas=[["De",d.nombre||""],["Para","🌽 Masas Don Jeremy"],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"],["Método de pago",d.pago||""]];
+var filas=[["De","🌽 Masas Don Jeremy"],["Para",d.nombre||""],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"],["Método de pago",d.pago||""]];
 if(d.fecha)filas.push(["Fecha",d.fecha]);
 filas.push(["Dirección",d.direccion||""]);
 var y=610;
