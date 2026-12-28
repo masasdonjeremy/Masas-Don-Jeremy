@@ -126,13 +126,14 @@ window._compTelefono=String(d.telefono||"").replace(/\D/g,"");
 if(window._compTelefono.length===10)window._compTelefono="57"+window._compTelefono;
 window._compTexto=titulo+"\nMasas Don Jeremy\nValor: "+valor+"\nCliente: "+(d.nombre||"")+"\nProducto: "+(d.producto||"Masa para empanadas")+" - "+(d.kilos||"")+" kg\nMétodo de pago: "+(d.pago||"")+"\nEstado: "+(d.estado||"")+(d.fecha?"\nFecha: "+d.fecha:"")+"\nReferencia: "+ref;
 window._compMensaje="¡Gracias por tu compra, "+(d.nombre||"")+"! Aquí va tu comprobante de "+(pagado?"pago":"pedido")+" de Masas Don Jeremy (referencia "+ref+").";
-window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nombre,producto:d.producto,kilos:d.kilos,pago:d.pago,estado:d.estado,fecha:d.fecha,direccion:d.direccion};
+window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nombre,producto:d.producto,kilos:d.kilos,domicilio:Number(d.domicilio||0),pago:d.pago,estado:d.estado,fecha:d.fecha,direccion:d.direccion};
 var f=document.getElementById("compFondo");
 if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
 f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">✓</div><div class="comp-titulo">'+titulo+'</div><div class="comp-valor">'+valor+'</div><div class="comp-estado">'+(pagado?"Pago registrado":"Valor a pagar")+' · '+escComp(d.estado)+'</div></div><div class="comp-filas">'
 +'<div class="comp-fila"><span>De</span><b>🌽 Masas Don Jeremy</b></div>'
 +'<div class="comp-fila"><span>Para</span><b>'+escComp(d.nombre)+'</b></div>'
 +'<div class="comp-fila"><span>Producto</span><b>'+escComp(d.producto||"Masa para empanadas")+' · '+escComp(d.kilos)+' kg</b></div>'
++(Number(d.domicilio)>0?'<div class="comp-fila"><span>Domicilio</span><b>$'+Number(d.domicilio).toLocaleString("es-CO")+'</b></div>':"")
 +'<div class="comp-fila"><span>Método de pago</span><b>'+escComp(d.pago)+'</b></div>'
 +(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
 +'<div class="comp-fila"><span>Dirección</span><b>'+escComp(d.direccion)+'</b></div></div>'
@@ -149,7 +150,7 @@ window.open("https://wa.me/?text="+encodeURIComponent(window._compTexto),"_blank
 };
 
 window.comprobanteMensajero=function(id){var p=window._pedidos[id];if(!p)return;
-mostrarComprobante({id:id,nombre:p.nombre,producto:p.producto,kilos:p.kilos,total:p.total,pago:p.pago,estado:p.estado,direccion:p.direccion,telefono:p.telefono,fecha:(p.fecha&&p.fecha.toDate)?p.fecha.toDate().toLocaleString("es-CO",{day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):""});};
+mostrarComprobante({id:id,nombre:p.nombre,producto:p.producto,kilos:p.kilos,domicilio:Number(p.domicilio||0),total:p.total,pago:p.pago,estado:p.estado,direccion:p.direccion,telefono:p.telefono,fecha:(p.fecha&&p.fecha.toDate)?p.fecha.toDate().toLocaleString("es-CO",{day:"2-digit",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):""});};
 onSnapshot(query(collection(db,"pedidos"),orderBy("fecha","desc")),s=>{
 window._pedidos={};
 let html="";
@@ -164,7 +165,8 @@ html+=`<div class="tarjeta">
 <h2>${p.nombre||"Cliente"}</h2>
 <p class="dato">📍 ${p.direccion||""}</p>
 <p class="dato">🫓 ${p.producto||""} - <b>${p.kilos||""} kg</b></p>
-<p class="dato">💵 Cobrar: <b>$${Number(p.total||0).toLocaleString()}</b> (${p.pago||""})</p>
+<p class="dato">💵 Cobrar: <b>$${Number(p.total||0).toLocaleString("es-CO")}</b> (${p.pago||""})</p>
+${Number(p.domicilio)>0?`<p class="dato">🛵 Incluye domicilio: <b>$${Number(p.domicilio).toLocaleString("es-CO")}</b></p>`:""}
 ${p.ubicacion?`<button class="mapa" onclick="window.open('${p.ubicacion}','_blank')">🗺️ Ver ubicación en el mapa</button>`:""}
 <div class="fila">
 <button class="llamar" onclick="location.href='tel:${tel}'">📞 Llamar</button>
@@ -185,7 +187,7 @@ vacio.style.display=html?"none":"block";
 window.crearImagenComprobante=function(){
 return new Promise(function(resolve){
 var d=window._compDatos||{};
-var c=document.createElement("canvas");c.width=900;c.height=1320;
+var c=document.createElement("canvas");c.width=900;c.height=1450;
 var x=c.getContext("2d");
 function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 x.fillStyle="#ffffff";x.fillRect(0,0,900,1320);
@@ -200,7 +202,9 @@ x.font="bold 96px Arial";x.fillText(d.valor||"$0",450,420);
 x.font="38px Arial";x.globalAlpha=.92;
 x.fillText((d.pagado?"Pago registrado":"Valor a pagar")+" · "+(d.estado||""),450,480);
 x.globalAlpha=1;
-var filas=[["De","🌽 Masas Don Jeremy"],["Para",d.nombre||""],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"],["Método de pago",d.pago||""]];
+var filas=[["De","🌽 Masas Don Jeremy"],["Para",d.nombre||""],["Producto",(d.producto||"Masa para empanadas")+" · "+(d.kilos||"")+" kg"]];
+if(Number(d.domicilio)>0)filas.push(["Domicilio","$"+Number(d.domicilio).toLocaleString("es-CO")]);
+filas.push(["Método de pago",d.pago||""]);
 if(d.fecha)filas.push(["Fecha",d.fecha]);
 filas.push(["Dirección",d.direccion||""]);
 var y=610;
