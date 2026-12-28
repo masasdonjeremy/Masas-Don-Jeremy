@@ -4094,6 +4094,7 @@ var ref=String(d.id||"").replace("online-","").slice(0,8).toUpperCase();
 window._compTelefono=String(d.telefono||"").replace(/\D/g,"");
 if(window._compTelefono.length===10)window._compTelefono="57"+window._compTelefono;
 window._compTexto=titulo+"\nMasas Don Jeremy\nValor: "+valor+"\nCliente: "+(d.nombre||"")+"\nProducto: "+(d.producto||"Masa para empanadas")+" - "+(d.kilos||"")+" kg\nMétodo de pago: "+(d.pago||"")+"\nEstado: "+(d.estado||"")+(d.fecha?"\nFecha: "+d.fecha:"")+"\nReferencia: "+ref;
+window._compMensaje="¡Gracias por tu compra, "+(d.nombre||"")+"! Aquí va tu comprobante de "+(pagado?"pago":"pedido")+" de Masas Don Jeremy (referencia "+ref+").";
 window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nombre,producto:d.producto,kilos:d.kilos,pago:d.pago,estado:d.estado,fecha:d.fecha,direccion:d.direccion};
 var f=document.getElementById("compFondo");
 if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
@@ -4105,7 +4106,7 @@ f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">�
 +(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
 +'<div class="comp-fila"><span>Dirección</span><b>'+escComp(d.direccion)+'</b></div></div>'
 +'<div class="comp-ref">Referencia: '+ref+'</div><div class="comp-botones">'
-+(window._compTelefono?'<button id="compWa" type="button" onclick="enviarImagenComprobante()">📷 Enviar imagen por WhatsApp</button>':"")
++(window._compTelefono?'<button id="compWa" type="button" onclick="enviarImagenComprobante()">📷 Enviar foto al cliente por WhatsApp</button>':"")
 +'<button id="compCompartir" type="button" onclick="descargarComprobante()">⬇️ Descargar imagen</button>'
 +'<button id="compCerrar" type="button" onclick="document.getElementById(\'compFondo\').style.display=\'none\'">Cerrar</button></div></div>';
 f.style.display="block";
@@ -4173,19 +4174,19 @@ var P=window.Capacitor&&window.Capacitor.Plugins;
 if(P&&P.Compartir){
 var archivoPropio=await crearImagenComprobante();
 var base64Propio=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoPropio);});
-await P.Compartir.imagen({base64:base64Propio});
+await P.Compartir.imagen({base64:base64Propio,telefono:window._compTelefono||"",texto:window._compMensaje||"🧾 Tu comprobante de Masas Don Jeremy"});
 return;
 }
 if(P&&P.Share&&P.Filesystem){
 var archivoCap=await crearImagenComprobante();
 var base64=await new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1]);};r.readAsDataURL(archivoCap);});
 var guardado=await P.Filesystem.writeFile({path:"comprobante-masas-don-jeremy.png",data:base64,directory:"CACHE"});
-await P.Share.share({title:"Comprobante Masas Don Jeremy",text:"🧾 Tu comprobante de Masas Don Jeremy",files:[guardado.uri],dialogTitle:"Enviar comprobante"});
+await P.Share.share({title:"Comprobante Masas Don Jeremy",text:window._compMensaje||"🧾 Tu comprobante de Masas Don Jeremy",files:[guardado.uri],dialogTitle:"Enviar comprobante"});
 return;
 }
 var archivo=await crearImagenComprobante();
 if(navigator.canShare&&navigator.canShare({files:[archivo]})){
-await navigator.share({files:[archivo],title:"Comprobante Masas Don Jeremy",text:"🧾 Tu comprobante de Masas Don Jeremy"});
+await navigator.share({files:[archivo],title:"Comprobante Masas Don Jeremy",text:window._compMensaje||"🧾 Tu comprobante de Masas Don Jeremy"});
 return;
 }
 descargarComprobante();
