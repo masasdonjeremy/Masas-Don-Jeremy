@@ -130,8 +130,8 @@ window._compDatos={titulo:titulo,valor:valor,ref:ref,pagado:pagado,nombre:d.nomb
 var f=document.getElementById("compFondo");
 if(!f){f=document.createElement("div");f.id="compFondo";document.body.appendChild(f);}
 f.innerHTML='<div id="compCaja"><div class="comp-top"><div class="comp-check">✓</div><div class="comp-titulo">'+titulo+'</div><div class="comp-valor">'+valor+'</div><div class="comp-estado">'+(pagado?"Pago registrado":"Valor a pagar")+' · '+escComp(d.estado)+'</div></div><div class="comp-filas">'
-+'<div class="comp-fila"><span>De</span><b>'+escComp(d.nombre)+'</b></div>'
-+'<div class="comp-fila"><span>Para</span><b>🌽 Masas Don Jeremy</b></div>'
++'<div class="comp-fila"><span>De</span><b>🌽 Masas Don Jeremy</b></div>'
++'<div class="comp-fila"><span>Para</span><b>'+escComp(d.nombre)+'</b></div>'
 +'<div class="comp-fila"><span>Producto</span><b>'+escComp(d.producto||"Masa para empanadas")+' · '+escComp(d.kilos)+' kg</b></div>'
 +'<div class="comp-fila"><span>Método de pago</span><b>'+escComp(d.pago)+'</b></div>'
 +(d.fecha?'<div class="comp-fila"><span>Fecha</span><b>'+escComp(d.fecha)+'</b></div>':"")
