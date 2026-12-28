@@ -56,7 +56,8 @@ button{width:100%;padding:15px;background:#f4b400;color:#fff;border:0;border-rad
 <option>Masa para empanadas</option>
 </select>
 <input id="kilos" placeholder="¿Cuántos kilos?" type="number" value="1" min="1">
-<p id="total">Total: $2800</p>
+<p id="precioKilo" style="font-weight:bold;color:#555;margin:4px 0">Precio por kilo: $2.800</p>
+<p id="total">Total: $2.800</p>
 <select id="pago">
 <option>Efectivo</option>
 <option>Transferencia</option>
@@ -149,17 +150,24 @@ return "";
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getFirestore,collection,addDoc,serverTimestamp,doc,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import{getFirestore,collection,addDoc,serverTimestamp,doc,onSnapshot,updateDoc}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyCXMT54gE_iI9vDm7f95yEnLrjGtZCW6Tk",authDomain:"masas-don-jeremy.firebaseapp.com",projectId:"masas-don-jeremy",storageBucket:"masas-don-jeremy.firebasestorage.app",messagingSenderId:"62623848052",appId:"1:62623848052:web:19c3c7a627ea9c8c9f6321"};
 const db=getFirestore(initializeApp(firebaseConfig));
-const PRECIO_KILO=2800;
+let precioKilo=2800;
 const kilosInput=document.getElementById("kilos");
+function pintarTotal(){
+document.getElementById("precioKilo").textContent="Precio por kilo: $"+precioKilo.toLocaleString("es-CO");
+document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*precioKilo).toLocaleString("es-CO");
+}
+onSnapshot(doc(db,"configuracion","precios"),s=>{
+const precio=Number(s.data()&&s.data().precioKilo);
+if(precio>0){precioKilo=precio;pintarTotal();}
+},e=>console.log("precio",e));
 if(localStorage.getItem("cliente_notif")||("Notification" in window&&Notification.permission==="granted"))document.getElementById("btnNotificaciones").textContent="✅ Notificaciones activadas";
-kilosInput.oninput=()=>{
-document.getElementById("total").textContent="Total: $"+(Number(kilosInput.value||0)*PRECIO_KILO);
-};
+kilosInput.oninput=pintarTotal;
+pintarTotal();
 let audioCtx=null,alarma=null;
-let bufferConfirmado=null,bufferCancelado=null;
+let bufferConfirmado=null,bufferCancelado=null,bufferRevisar=null;
 function desbloquearAudio(){
 try{
 if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
@@ -177,6 +185,10 @@ if(!bufferCancelado){
 let r=await fetch("../supedidofuecancelado.aac");
 bufferCancelado=await audioCtx.decodeAudioData(await r.arrayBuffer());
 }
+if(!bufferRevisar){
+let r=await fetch("../revisar-estado-del-pedido.mp3");
+bufferRevisar=await audioCtx.decodeAudioData(await r.arrayBuffer());
+}
 }catch(e){}
 }
 function reproducirVoz(texto){
@@ -184,7 +196,11 @@ desbloquearAudio();
 let buffer=null;
 if(texto.includes("confirmado"))buffer=bufferConfirmado;
 if(texto.includes("cancelado"))buffer=bufferCancelado;
-if(!buffer||!audioCtx){hablar(texto);return;}
+if(texto.includes("Revisa tu pedido"))buffer=bufferRevisar;
+if(!buffer||!audioCtx){
+if(texto.includes("Revisa tu pedido")){try{new Audio("../revisar-estado-del-pedido.mp3").play();return;}catch(e){}}
+hablar(texto);return;
+}
 let veces=0;
 function sonarVoz(){
 if(veces>=1)return;
@@ -271,21 +287,83 @@ let esApk=new URLSearchParams(location.search).get("apkId")||localStorage.getIte
 if(!esApk)reproducirVoz(texto);
 if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);
 }
+function escCliente(v){return String(v||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function plataCliente(n){return "$"+Number(n||0).toLocaleString("es-CO");}
+function avisarPush(para,titulo,mensaje,url,canal){
+fetch("https://masas-push.masasdonjeremy.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({para:para,titulo:titulo,mensaje:mensaje,url:url,canal:canal})}).catch(()=>{});
+}
+window.responderCambioPedido=async function(id,estado,btn){
+if(estado==="Cancelado"&&!confirm("¿Seguro que quieres cancelar tu pedido?"))return;
+let botones=btn.parentElement.querySelectorAll("button");
+botones.forEach(b=>b.disabled=true);
+btn.textContent="⏳ Enviando...";
+try{
+localStorage.setItem("estadoAvisado_"+id,estado);
+await updateDoc(doc(db,"pedidos",id),{
+estado:estado,
+cambioPendiente:false,
+respuestaCliente:estado==="Confirmado"?"Confirmó el cambio":"Canceló por el cambio",
+actualizado:serverTimestamp()
+});
+let p=window._pedidoActual||{};
+if(estado==="Confirmado"){
+avisarPush("admin","✅ Cliente confirmó el cambio",(p.nombre||"Cliente")+" aceptó el nuevo total "+plataCliente(p.total),"https://masasdonjeremy.github.io/Masas-Don-Jeremy/","pedidos_nuevos");
+avisarPush("mensajero","🛵 Pedido para entregar",(p.nombre||"Cliente")+" - "+(p.kilos||"")+" kg - "+(p.direccion||""),"https://masasdonjeremy.github.io/Masas-Don-Jeremy/mensajero/mensajero.html");
+}else{
+avisarPush("admin","❌ Cliente canceló el pedido",(p.nombre||"Cliente")+" canceló después del cambio de total","https://masasdonjeremy.github.io/Masas-Don-Jeremy/","pedidos_nuevos");
+}
+}catch(e){
+alert("No se pudo enviar tu respuesta: "+e.message);
+botones.forEach(b=>b.disabled=false);
+btn.textContent=estado==="Confirmado"?"✅ Confirmar pedido":"❌ Cancelar pedido";
+}
+};
 function escucharPedido(id){
 const caja=document.getElementById("estadoPedido");
 caja.style.display="block";
 let estadoAnterior=null;
+let firmaAnterior="";
 onSnapshot(doc(db,"pedidos",id),s=>{
 if(!s.exists()){
 caja.textContent="🗑️ Tu pedido fue eliminado";
 caja.style.background="#eee";
+caja.onclick=null;
 if(estadoAnterior!==null)avisar("Masas Don Jeremy","Su pedido fue eliminado");
 estadoAnterior="Eliminado";
 return;
 }
-let estado=s.data().estado;
+let p=s.data();
+window._pedidoActual=p;
+let estado=p.estado;
+if(estado==="Esperando cliente"||p.cambioPendiente){
+let kilos=Number(p.kilos||0);
+let precio=Number(p.precioKilo||0);
+let subtotal=Number(p.subtotal||(kilos*precio));
+let domicilio=Number(p.domicilio||0);
+let total=Number(p.total||(subtotal+domicilio));
+let totalAnterior=Number(p.totalAnterior||0);
+caja.style.background="#fff3cd";
+caja.onclick=null;
+caja.innerHTML=
+'<div style="font-size:21px">⚠️ Revisa tu pedido</div>'
++'<p style="font-size:17px;margin:10px 0">'+escCliente(p.mensajeAdmin||"Hicimos un ajuste en tu pedido. Revisa el nuevo total.")+'</p>'
++'<div style="text-align:left;font-size:16px;line-height:1.55">'
++'🫓 '+escCliente(p.producto||"Masa para empanadas")+' · '+escCliente(kilos)+' kg'+(precio?' x '+plataCliente(precio):'')+' = <b>'+plataCliente(subtotal)+'</b><br>'
++(domicilio>0?'🛵 Domicilio: <b>'+plataCliente(domicilio)+'</b><br>':'')
++(totalAnterior>0&&totalAnterior!==total?'Antes: <s>'+plataCliente(totalAnterior)+'</s><br>':'')
++'<span style="font-size:21px">Nuevo total a pagar: <b>'+plataCliente(total)+'</b></span>'
++'</div>'
++'<button type="button" onclick="responderCambioPedido(\''+id+'\',\'Confirmado\',this)" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1b8a3c;color:#fff;font-size:17px;font-weight:bold;margin-top:14px">✅ Confirmar pedido</button>'
++'<button type="button" onclick="responderCambioPedido(\''+id+'\',\'Cancelado\',this)" style="width:100%;padding:14px;border:0;border-radius:12px;background:#c62828;color:#fff;font-size:17px;font-weight:bold;margin-top:8px">❌ Cancelar pedido</button>';
+let firma=estado+"|"+total+"|"+(p.mensajeAdmin||"");
+if(firmaAnterior&&firma!==firmaAnterior)avisar("🌽 Masas Don Jeremy","Revisa tu pedido, hay un cambio en el total");
+firmaAnterior=firma;
+estadoAnterior=estado;
+return;
+}
 let textos={
 "Pendiente":"⏳ Tu pedido está pendiente de confirmación",
+"Esperando cliente":"⚠️ Revisa el cambio de tu pedido",
 "Confirmado":"✅ ¡Tu pedido fue confirmado!",
 "En camino":"🛵 Tu pedido va en camino",
 "Entregado":"🎉 Tu pedido fue entregado. ¡Gracias!",
@@ -297,20 +375,23 @@ let voces={
 "Entregado":"Su pedido fue entregado",
 "Cancelado":"Su pedido fue cancelado"
 };
-caja.textContent=textos[estado]||("Estado de tu pedido: "+estado);
+caja.textContent=(textos[estado]||("Estado de tu pedido: "+estado))
++((estado==="Pendiente"||estado==="Confirmado"||estado==="En camino")&&Number(p.total)>0?" · Total a pagar "+plataCliente(p.total):"");
 caja.style.background=estado==="Cancelado"?"#f8d7da":estado==="Confirmado"||estado==="Entregado"?"#d4edda":"#fff3cd";
+caja.onclick=null;
 if(voces[estado]){
-caja.textContent=textos[estado]+" 🔊 Toca aquí pa' escuchar";
+caja.textContent=caja.textContent+" 🔊 Toca aquí pa' escuchar";
 caja.onclick=()=>{pararSonido();reproducirVoz(voces[estado]);};
 }
 let yaAvisado=localStorage.getItem("estadoAvisado_"+id);
-if(voces[estado] && yaAvisado!==estado && estadoAnterior!==null){
+if(voces[estado]&&yaAvisado!==estado&&estadoAnterior!==null){
 localStorage.setItem("estadoAvisado_"+id,estado);
 avisar("🌽 Masas Don Jeremy",voces[estado]);
 }
-if(voces[estado] && estadoAnterior===null){
+if(voces[estado]&&estadoAnterior===null){
 localStorage.setItem("estadoAvisado_"+id,estado);
 }
+firmaAnterior=estado+"|"+(p.total||"")+"|"+(p.mensajeAdmin||"");
 estadoAnterior=estado;
 });
 }
@@ -328,12 +409,12 @@ const telefono=document.getElementById("telefono").value.trim();
 const direccion=document.getElementById("direccion").value.trim();
 const producto=document.getElementById("producto").value;
 const kilos=Number(kilosInput.value);
-const total=kilos*PRECIO_KILO;
+const total=kilos*precioKilo;
 const pago=document.getElementById("pago").value;
 if(!nombre||!telefono||!direccion){msg.textContent="";alert("Completa nombre, teléfono y dirección");return;}
 if(!kilos||kilos<1){msg.textContent="";alert("Pon cuántos kilos quieres");return;}
 if(window.latitud===null||window.longitud===null){msg.textContent="";alert("Primero toca el botón verde y pon tu ubicación actual");return;}
-let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,total,pago,latitud:window.latitud,longitud:window.longitud,ubicacion:window.linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
+let nuevo=await addDoc(collection(db,"pedidos"),{nombre,telefono,direccion,producto,kilos,precioKilo,subtotal:total,domicilio:0,total,pago,latitud:window.latitud,longitud:window.longitud,ubicacion:window.linkUbicacion,onesignalId,estado:"Pendiente",fecha:serverTimestamp()});
 localStorage.setItem("ultimoPedidoId",nuevo.id);
 msg.textContent="✅ Pedido enviado con tu ubicación. ¡Gracias!";
 msg.style.color="green";
