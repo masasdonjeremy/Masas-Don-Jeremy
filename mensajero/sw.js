@@ -1,6 +1,6 @@
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-const CACHE_NAME = 'masas-don-jeremy-mensajero-v3';
+const CACHE_NAME = 'masas-don-jeremy-mensajero-v4';
 const ASSETS = [
   './',
   './mensajero.html',
