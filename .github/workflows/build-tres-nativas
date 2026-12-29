@@ -1,0 +1,49 @@
+name: build-tres-nativas
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: descomprimir proyecto nativo
+        run: unzip -o masas-tres-nativas.zip -d nativo
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: compilar clientes nativo
+        working-directory: nativo/clientes
+        run: gradle assembleDebug --stacktrace
+      - name: compilar admin nativo
+        working-directory: nativo/admin
+        run: gradle assembleDebug --stacktrace
+      - name: compilar mensajero nativo
+        working-directory: nativo/mensajero
+        run: gradle assembleDebug --stacktrace
+      - name: poner nombre a las apk
+        run: |
+          cp nativo/clientes/app/build/outputs/apk/debug/app-debug.apk "Masas Don Jeremy clientes nativa.apk"
+          cp nativo/admin/app/build/outputs/apk/debug/app-debug.apk "Masas Don Jeremy admin nativa.apk"
+          cp nativo/mensajero/app/build/outputs/apk/debug/app-debug.apk "Masas Don Jeremy mensajero nativa.apk"
+          cp nativo/clientes/app/build/outputs/apk/debug/app-debug.apk masas-clientes.apk
+          cp nativo/admin/app/build/outputs/apk/debug/app-debug.apk masas-admin.apk
+          cp nativo/mensajero/app/build/outputs/apk/debug/app-debug.apk masas-mensajero.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masas-tres-nativas
+          path: |
+            Masas Don Jeremy clientes nativa.apk
+            Masas Don Jeremy admin nativa.apk
+            Masas Don Jeremy mensajero nativa.apk
+      - name: publicar apk mas recientes para descargar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ultima >/dev/null 2>&1 || gh release create ultima --title "APK mas recientes" --notes "Descarga directa de las apps de Masas Don Jeremy. Siempre queda la version mas reciente."
+          gh release upload ultima masas-clientes.apk masas-admin.apk masas-mensajero.apk --clobber
